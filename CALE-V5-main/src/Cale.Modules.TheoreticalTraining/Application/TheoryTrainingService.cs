@@ -29,6 +29,7 @@ public sealed partial class TheoryTrainingService
     private readonly IConfiguration _config;
     private readonly ILogger<TheoryTrainingService> _logger;
     private readonly TheoryExamAutoAuthorizer _autoAuthorizer;
+    private readonly ISchoolStudentEnrollmentBootstrap _enrollments;
 
     public TheoryTrainingService(
         CaleDbContext db,
@@ -40,9 +41,11 @@ public sealed partial class TheoryTrainingService
         ISchoolMembershipGuard membership,
         IConfiguration config,
         ILogger<TheoryTrainingService> logger,
-        TheoryExamAutoAuthorizer autoAuthorizer)
+        TheoryExamAutoAuthorizer autoAuthorizer,
+        ISchoolStudentEnrollmentBootstrap enrollments)
     {
         _autoAuthorizer = autoAuthorizer;
+        _enrollments = enrollments;
         _db = db;
         _users = users;
         _catalog = catalog;

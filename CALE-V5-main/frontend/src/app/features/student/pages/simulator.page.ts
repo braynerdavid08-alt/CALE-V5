@@ -118,6 +118,7 @@ export class SimulatorPage implements OnInit, OnDestroy {
   readonly answeredCount = signal(0);
   readonly resumed = signal(false);
   readonly finishing = signal(false);
+  readonly starting = signal(false);
   readonly sharing = signal(false);
   readonly shareMsg = signal<string | null>(null);
   /** Simulacro oficial CALE: 28 de conocimiento + 12 de actitudes, aprueba con 80 % en cada parte. */
@@ -522,9 +523,14 @@ export class SimulatorPage implements OnInit, OnDestroy {
     mode: string;
     timeMinutes: number;
   }): void {
+    if (this.starting()) {
+      return;
+    }
+    this.starting.set(true);
     this.error.set(null);
     this.api.start(body).subscribe({
       next: (session) => {
+        this.starting.set(false);
         this.official.set(body.mode === 'official');
         this.session.set(session);
         this.current.set(0);
@@ -541,7 +547,10 @@ export class SimulatorPage implements OnInit, OnDestroy {
         this.restoreSelected();
         this.startTimer(session.expiresAt);
       },
-      error: (err) => this.error.set(mapApiError(err))
+      error: (err) => {
+        this.starting.set(false);
+        this.error.set(mapApiError(err));
+      }
     });
   }
 

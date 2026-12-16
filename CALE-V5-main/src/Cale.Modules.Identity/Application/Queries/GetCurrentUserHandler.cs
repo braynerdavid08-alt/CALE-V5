@@ -79,7 +79,15 @@ public sealed class GetCurrentUserHandler
         }
 
         profile.RefreshStatus(_clock.UtcNow);
-        await _profiles.SaveChangesAsync(ct);
+        try
+        {
+            await _profiles.SaveChangesAsync(ct);
+        }
+        catch
+        {
+            // /me must still return the school link even if persisting Expired fails.
+        }
+
         var plan = SchoolPlans.Find(profile.PlanCode);
         var days = profile.DaysRemaining(_clock.UtcNow);
         var active = profile.CanOperateProduct(_clock.UtcNow);

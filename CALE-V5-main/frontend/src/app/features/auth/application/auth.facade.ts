@@ -148,8 +148,16 @@ export class AuthFacade {
         this.finishEnter(res.role, !!res.mustChangePassword, returnUrl);
       },
       error: () => {
-        // Membership gates fall back to API errors if /me fails.
-        this.finishEnter(res.role, !!res.mustChangePassword, returnUrl);
+        this.api.me().subscribe({
+          next: (me) => {
+            this.session.applyMe(me);
+            this.finishEnter(res.role, !!res.mustChangePassword, returnUrl);
+          },
+          error: () => {
+            // Membership gates fall back to API errors if /me fails.
+            this.finishEnter(res.role, !!res.mustChangePassword, returnUrl);
+          }
+        });
       }
     });
   }

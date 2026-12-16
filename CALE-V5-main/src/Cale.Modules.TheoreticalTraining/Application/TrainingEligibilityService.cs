@@ -11,11 +11,16 @@ public sealed class TrainingEligibilityService : ITrainingEligibilityService
 {
     private readonly CaleDbContext _db;
     private readonly IUserStore _users;
+    private readonly ISchoolStudentEnrollmentBootstrap _enrollments;
 
-    public TrainingEligibilityService(CaleDbContext db, IUserStore users)
+    public TrainingEligibilityService(
+        CaleDbContext db,
+        IUserStore users,
+        ISchoolStudentEnrollmentBootstrap enrollments)
     {
         _db = db;
         _users = users;
+        _enrollments = enrollments;
     }
 
     public static bool CanStudentReserve(SchoolStudentEnrollment enrollment) =>
@@ -26,6 +31,8 @@ public sealed class TrainingEligibilityService : ITrainingEligibilityService
         int studentUserId,
         CancellationToken ct)
     {
+        await EnsureLinkedEnrollmentAsync(schoolUserId, studentUserId, ct);
+
         var enrollment = await _db.Set<SchoolStudentEnrollment>()
             .FirstOrDefaultAsync(x => x.SchoolUserId == schoolUserId
                 && x.StudentUserId == studentUserId, ct)
@@ -48,6 +55,12 @@ public sealed class TrainingEligibilityService : ITrainingEligibilityService
                 "enrollment_not_active");
         }
     }
+
+    public Task EnsureLinkedEnrollmentAsync(
+        int schoolUserId,
+        int studentUserId,
+        CancellationToken ct = default) =>
+        _enrollments.EnsureLinkedAsync(schoolUserId, studentUserId, ct);
 
     public async Task EnsureNoBalanceDueAsync(
         int schoolUserId,

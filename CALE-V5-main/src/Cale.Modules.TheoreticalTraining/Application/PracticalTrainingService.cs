@@ -177,6 +177,7 @@ public sealed class PracticalTrainingService
             throw new DomainException("No se programan clases los domingos.", 400, "sunday_disabled");
         }
 
+        await _eligibility.EnsureLinkedEnrollmentAsync(schoolUserId, request.StudentUserId, ct);
         var enrollment = await _db.Set<SchoolStudentEnrollment>()
             .FirstOrDefaultAsync(x => x.SchoolUserId == schoolUserId
                 && x.StudentUserId == request.StudentUserId, ct)

@@ -40,7 +40,7 @@
       </div>
     </div>
     <div class="row actions">
-      <ui-button type="button" (click)="startOfficial()">Presentar simulacro oficial</ui-button>
+      <ui-button type="button" [loading]="starting()" [disabled]="starting()" (click)="startOfficial()">Presentar simulacro oficial</ui-button>
     </div>
   </ui-card>
 
@@ -115,7 +115,7 @@
       </div>
 
       <div class="row actions">
-        <ui-button type="button" [disabled]="!bankId()" (click)="startPractice()">Empezar práctica</ui-button>
+        <ui-button type="button" [loading]="starting()" [disabled]="!bankId() || starting()" (click)="startPractice()">Empezar práctica</ui-button>
       </div>
     </ui-card>
   }
@@ -201,7 +201,9 @@
 
       <ui-button
         type="button"
+        [loading]="starting()"
         [disabled]="
+          starting() ||
           !selectedMixExamIds().length ||
           mixedQuestionCount < 10 ||
           mixedQuestionCount > mixedAvailableCount()
@@ -241,7 +243,7 @@
                   aprobar con {{ examNeededCorrect(exam) }} correctas
                 </p>
               </div>
-              <ui-button type="button" (click)="startExam(exam)">Presentar</ui-button>
+              <ui-button type="button" [loading]="starting()" [disabled]="starting()" (click)="startExam(exam)">Presentar</ui-button>
             </li>
           }
         </ul>
