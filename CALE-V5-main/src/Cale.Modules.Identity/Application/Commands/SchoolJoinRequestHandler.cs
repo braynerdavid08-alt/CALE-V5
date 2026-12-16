@@ -373,11 +373,6 @@ public sealed class SchoolJoinRequestHandler
             member.AssignSchool(schoolUserId);
             await _users.SaveChangesAsync(ct);
 
-            if (role == Roles.Student)
-            {
-                await _enrollmentBootstrap.EnsurePendingAsync(schoolUserId, member.Id, ct);
-            }
-
             await _events.AddAsync(
                 MembershipEvent.Create(
                     schoolUserId,
@@ -391,6 +386,13 @@ public sealed class SchoolJoinRequestHandler
                     _clock.UtcNow),
                 ct);
             await _profiles.SaveChangesAsync(ct);
+        }
+
+        // Always create the formación row. A previous accept can persist SchoolId
+        // and fail before enrollment; retrying used to skip this step.
+        if (role == Roles.Student && member.SchoolId == schoolUserId)
+        {
+            await _enrollmentBootstrap.EnsureLinkedAsync(schoolUserId, member.Id, ct);
         }
 
         var now = _clock.UtcNow;

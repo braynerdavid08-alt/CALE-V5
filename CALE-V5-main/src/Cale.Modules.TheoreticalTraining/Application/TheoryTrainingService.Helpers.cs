@@ -808,6 +808,7 @@ public sealed partial class TheoryTrainingService
         DateOnly weekEnd,
         CancellationToken ct)
     {
+        await _enrollments.EnsureLinkedAsync(schoolUserId, studentUserId, ct);
         var enrollment = await _db.Set<SchoolStudentEnrollment>()
             .FirstOrDefaultAsync(x => x.SchoolUserId == schoolUserId
                 && x.StudentUserId == studentUserId, ct);
@@ -846,13 +847,16 @@ public sealed partial class TheoryTrainingService
     private async Task<SchoolStudentEnrollment> GetEnrollmentAsync(
         int schoolUserId,
         int studentUserId,
-        CancellationToken ct) =>
-        await _db.Set<SchoolStudentEnrollment>()
+        CancellationToken ct)
+    {
+        await _enrollments.EnsureLinkedAsync(schoolUserId, studentUserId, ct);
+        return await _db.Set<SchoolStudentEnrollment>()
             .FirstOrDefaultAsync(x => x.SchoolUserId == schoolUserId
                 && x.StudentUserId == studentUserId, ct)
-        ?? throw new ForbiddenException(
-            "Tu escuela aún no te ha habilitado para reservar clases.",
-            "enrollment_not_active");
+            ?? throw new ForbiddenException(
+                "Tu escuela aún no te ha habilitado para reservar clases.",
+                "enrollment_not_active");
+    }
 
     private static void ValidateSessionDayForSettings(
         DateOnly sessionDate,

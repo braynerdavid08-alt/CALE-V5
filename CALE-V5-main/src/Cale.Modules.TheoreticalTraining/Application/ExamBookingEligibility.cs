@@ -31,6 +31,8 @@ public sealed class ExamBookingEligibility : IExamBookingEligibility
 
     public async Task EnsureEligibleAsync(int schoolUserId, int studentUserId, CancellationToken ct)
     {
+        await _eligibility.EnsureLinkedEnrollmentAsync(schoolUserId, studentUserId, ct);
+
         var enrollment = await _db.Set<SchoolStudentEnrollment>()
             .AsNoTracking()
             .FirstOrDefaultAsync(x => x.SchoolUserId == schoolUserId

@@ -1,6 +1,7 @@
 using Cale.BuildingBlocks.Domain.Abstractions;
 using Cale.BuildingBlocks.Domain.Time;
 using Cale.BuildingBlocks.Infrastructure.Persistence;
+using Cale.Modules.Identity.Application.Abstractions;
 using Cale.Modules.TheoreticalTraining.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -9,12 +10,53 @@ namespace Cale.Modules.TheoreticalTraining.Application;
 public sealed class SchoolStudentEnrollmentBootstrap : ISchoolStudentEnrollmentBootstrap
 {
     private readonly CaleDbContext _db;
+    private readonly IUserStore _users;
     private readonly IClock _clock;
 
-    public SchoolStudentEnrollmentBootstrap(CaleDbContext db, IClock clock)
+    public SchoolStudentEnrollmentBootstrap(CaleDbContext db, IUserStore users, IClock clock)
     {
         _db = db;
+        _users = users;
         _clock = clock;
+    }
+
+    public async Task EnsureLinkedAsync(
+        int schoolUserId,
+        int studentUserId,
+        CancellationToken ct = default)
+    {
+        var student = await _users.GetByIdAsync(studentUserId, ct);
+        if (student is null || student.SchoolId != schoolUserId)
+        {
+            return;
+        }
+
+        await EnsurePendingAsync(schoolUserId, studentUserId, ct);
+
+        var enrollment = await _db.Set<SchoolStudentEnrollment>()
+            .FirstOrDefaultAsync(
+                x => x.SchoolUserId == schoolUserId && x.StudentUserId == studentUserId,
+                ct);
+        if (enrollment is null)
+        {
+            return;
+        }
+
+        if (enrollment.Status is not (StudentEnrollmentStatuses.Pending or StudentEnrollmentStatuses.Accepted))
+        {
+            return;
+        }
+
+        if (!await HasProgramHistoryAsync(schoolUserId, studentUserId, ct))
+        {
+            return;
+        }
+
+        var now = _clock.UtcNow;
+        enrollment.Status = StudentEnrollmentStatuses.Active;
+        enrollment.AcceptedAt ??= now;
+        enrollment.UpdatedAt = now;
+        await _db.SaveChangesAsync(ct);
     }
 
     public async Task EnsurePendingAsync(
@@ -165,5 +207,32 @@ public sealed class SchoolStudentEnrollmentBootstrap : ISchoolStudentEnrollmentB
         profile.RuntRegistered = seed.RuntRegistered;
         profile.IsEnrolled = seed.IsEnrolled;
         profile.UpdatedAt = now;
+    }
+
+    private async Task<bool> HasProgramHistoryAsync(
+        int schoolUserId,
+        int studentUserId,
+        CancellationToken ct)
+    {
+        var reserved = await _db.Set<TheoryClassReservation>()
+            .AsNoTracking()
+            .AnyAsync(
+                x => x.StudentUserId == studentUserId
+                    && x.ClassSession != null
+                    && x.ClassSession.SchoolUserId == schoolUserId
+                    && TheoryReservationStatuses.OccupiesSeatStatuses.Contains(x.Status),
+                ct);
+        if (reserved)
+        {
+            return true;
+        }
+
+        return await _db.Set<TheoryAttendanceRecord>()
+            .AsNoTracking()
+            .AnyAsync(
+                x => x.StudentUserId == studentUserId
+                    && x.ClassSession != null
+                    && x.ClassSession.SchoolUserId == schoolUserId,
+                ct);
     }
 }

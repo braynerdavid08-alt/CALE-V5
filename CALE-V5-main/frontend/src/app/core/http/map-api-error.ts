@@ -88,6 +88,7 @@ const messages: Record<string, string> = {
   catalog_access_denied: 'No tienes acceso al catálogo de preguntas. Tu escuela necesita un plan activo.',
   simulacro_access_denied: 'No puedes usar simulacros sin una escuela con plan activo.',
   school_not_linked: 'No estás vinculado a una escuela. Ve a Perfil → Tu escuela y solicita unirte con el NIT o correo de la escuela.',
+  student_not_enrolled: 'Todavía no hay inscripción de este estudiante en la escuela. Pide a la escuela que lo inscriba en Programación.',
   school_not_found: 'No encontramos una escuela con ese NIT o correo.',
   invalid_school_query: 'Indica el NIT o el correo de la escuela (mínimo 3 caracteres).',
   teacher_only: 'Solo los instructores pueden solicitar unirse a una escuela.',
@@ -212,7 +213,9 @@ const messages: Record<string, string> = {
   theory_exam_required: 'El estudiante debe aprobar el examen teórico primero.',
   theory_exam_not_configured: 'Configura el examen teórico oficial en Ajustes antes de continuar.',
   exam_not_authorized: 'Tu escuela debe autorizarte para presentar el examen teórico.',
-  exam_not_assigned: 'Este examen no está asignado a tu grupo.',
+  exam_not_assigned: 'Este examen no está disponible para tu escuela o grupo.',
+  bank_not_visible:
+    'Ese banco de preguntas no está disponible para tu cuenta. Elige un banco oficial o uno de tu escuela.',
   official_exam_not_mixable:
     'El examen teórico oficial de tu escuela no se puede usar en un simulacro personalizado. Elige otro examen publicado para practicar, o usa el simulacro oficial CALE.',
   single_attempt_exam_not_mixable:

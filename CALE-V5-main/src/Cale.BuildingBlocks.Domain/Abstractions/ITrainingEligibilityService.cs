@@ -10,6 +10,14 @@ public interface ITrainingEligibilityService
         int studentUserId,
         CancellationToken ct = default);
 
+    /// <summary>
+    /// Recreates a missing enrollment row when the student is already linked to the school.
+    /// </summary>
+    Task EnsureLinkedEnrollmentAsync(
+        int schoolUserId,
+        int studentUserId,
+        CancellationToken ct = default);
+
     Task EnsureNoBalanceDueAsync(
         int schoolUserId,
         int studentUserId,

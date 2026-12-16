@@ -65,6 +65,11 @@ public sealed partial class TheoryTrainingService
             .OrderBy(x => x.Name)
             .ToList();
         var ids = students.Select(x => x.Id).ToList();
+        foreach (var studentId in ids)
+        {
+            await _enrollments.EnsureLinkedAsync(schoolUserId, studentId, ct);
+        }
+
         var items = (await _db.Set<SchoolStudentEnrollment>()
                 .AsNoTracking()
                 .Where(x => x.SchoolUserId == schoolUserId && ids.Contains(x.StudentUserId))
